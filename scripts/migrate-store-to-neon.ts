@@ -873,9 +873,22 @@ export async function runMigration(options: CliOptions): Promise<MigrationReport
     return report;
   }
 
+  let totalRecords = 0;
   report.valid = true;
   for (const name of TABLE_ORDER) {
     report.tables[name].attempted = plan[name].length;
+    totalRecords += plan[name].length;
+  }
+
+  if (totalRecords === 0) {
+    const emptyMsg =
+      'Source store contains 0 records across all tables. Restore your backup or pass --source <path>.';
+    if (options.mode === 'dry-run') {
+      report.warnings.push(emptyMsg);
+      return report;
+    }
+    report.errors.push(`Refusing --apply on an empty store: ${emptyMsg}`);
+    return report;
   }
 
   if (options.mode === 'dry-run') {

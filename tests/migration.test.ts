@@ -309,4 +309,28 @@ describe('Store-to-Neon Migration Script', () => {
     expect(formatted).not.toContain('iv:tag:cipher');
     expect(fs.readFileSync(tmpFile, 'utf8')).toBe(serialized);
   });
+
+  it('warns on empty --dry-run and refuses --apply on an empty store', async () => {
+    const tmpFile = path.join(os.tmpdir(), `rrcp-empty-store-${Date.now()}.json`);
+    const emptyPayload = JSON.stringify({
+      users: {},
+      passwordResets: {},
+      rooms: {},
+      roomMembers: [],
+      matches: {},
+      events: [],
+    });
+    fs.writeFileSync(tmpFile, emptyPayload, 'utf8');
+    tempFiles.push(tmpFile);
+
+    const dryReport = await runMigration({ mode: 'dry-run', sourcePath: tmpFile });
+    expect(dryReport.valid).toBe(true);
+    expect(dryReport.committed).toBe(false);
+    expect(dryReport.warnings.some((w) => w.includes('0 records'))).toBe(true);
+
+    const applyReport = await runMigration({ mode: 'apply', sourcePath: tmpFile });
+    expect(applyReport.committed).toBe(false);
+    expect(applyReport.errors.some((e) => e.includes('Refusing --apply on an empty store'))).toBe(true);
+    expect(fs.readFileSync(tmpFile, 'utf8')).toBe(emptyPayload);
+  });
 });

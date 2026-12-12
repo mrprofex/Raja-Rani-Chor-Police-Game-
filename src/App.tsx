@@ -19,7 +19,12 @@ import type { PublicGameState, PublicRoomState, RoleKey } from '../shared/gameTy
 function parseLocationPath(): { route: AppRoute; param?: string } {
   const path = window.location.pathname;
   if (path.startsWith('/join/')) {
-    return { route: 'join', param: decodeURIComponent(path.slice('/join/'.length)) };
+    const rawToken = path.slice('/join/'.length);
+    try {
+      return { route: 'join', param: decodeURIComponent(rawToken) };
+    } catch {
+      return { route: 'join', param: rawToken };
+    }
   }
   if (path.startsWith('/lobby/')) {
     return { route: 'lobby', param: path.slice('/lobby/'.length) };
