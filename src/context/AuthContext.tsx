@@ -6,7 +6,6 @@ import {
   signInWithGooglePopup,
   signOutFirebase,
   syncUserProfileToFirestore,
-  testConnection,
 } from '../lib/firebase';
 import { apiRequest, setApiAuth } from '../lib/api';
 import { soundEngine } from '../lib/sound';
@@ -43,10 +42,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     soundEngine.configure(soundEnabled, soundVolume);
   }, [soundEnabled, soundVolume]);
 
-  // Verify Firestore connectivity on boot and restore Firebase Auth session across refreshes
+  // Restore Firebase Auth session across refreshes
   useEffect(() => {
-    testConnection().catch(() => {});
-
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
         try {
