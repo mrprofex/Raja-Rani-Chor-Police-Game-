@@ -31,6 +31,8 @@ export function GameTablePage({
   const [busy, setBusy] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [backdropFailed, setBackdropFailed] = useState(false);
+  const [shuffleActive, setShuffleActive] = useState(false);
+  const [suspenseActive, setSuspenseActive] = useState(false);
 
   const prevPhaseRef = useRef<string>('');
   const prevRoundRef = useRef<number>(0);
@@ -55,44 +57,105 @@ export function GameTablePage({
     return Math.max(0, Math.ceil((game.deadlineAt - serverNow) / 1000));
   }, [game.deadlineAt, nowTick, clockOffset]);
 
-  // Synchronized audio effects + celebratory confetti
+  // Synchronized audio effects + shuffle/suspense visuals + celebratory confetti
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let shuffleTimer: number | undefined;
+    let suspenseTimer: number | undefined;
+    let winnerTimer: number | undefined;
+
     if (game.currentRound !== prevRoundRef.current && game.phase === 'CARD_SELECTION') {
       soundEngine.play('cardShuffle');
       prevRoundRef.current = game.currentRound;
       setPendingGuessUserId(null);
+      if (!prefersReduced) {
+        setShuffleActive(true);
+        shuffleTimer = window.setTimeout(() => setShuffleActive(false), 950);
+      }
     }
 
     if (game.phase !== prevPhaseRef.current) {
       prevPhaseRef.current = game.phase;
       if (game.phase === 'RAJA_REVEAL') {
         soundEngine.play('rajaReveal');
+        if (!prefersReduced) {
+          setSuspenseActive(true);
+          suspenseTimer = window.setTimeout(() => setSuspenseActive(false), 380);
+        }
       } else if (game.phase === 'POLICE_REVEAL') {
         soundEngine.play('policeReveal');
+        if (!prefersReduced) {
+          setSuspenseActive(true);
+          suspenseTimer = window.setTimeout(() => setSuspenseActive(false), 380);
+        }
       } else if (game.phase === 'RESULT_REVEAL' && game.roundResult) {
+        if (!prefersReduced) {
+          setSuspenseActive(true);
+          suspenseTimer = window.setTimeout(() => setSuspenseActive(false), 360);
+        }
         if (game.roundResult.guessCorrect) {
           soundEngine.play('correctGuess');
-          confetti({
-            particleCount: 95,
-            spread: 75,
-            origin: { y: 0.55 },
-            colors: ['#f5c84c', '#10b981', '#fff6dc'],
-          });
+          if (!prefersReduced) {
+            confetti({
+              particleCount: 105,
+              spread: 80,
+              origin: { y: 0.55 },
+              colors: ['#f5c84c', '#10b981', '#fff6dc', '#fde68a'],
+            });
+          }
         } else {
           soundEngine.play('wrongGuess');
         }
       } else if (game.phase === 'SCOREBOARD') {
         soundEngine.play('scoreGain');
+        // Subtle gold particle burst for major score events (+1000 / +800)
+        if (!prefersReduced) {
+          confetti({
+            particleCount: 42,
+            spread: 60,
+            scalar: 0.85,
+            origin: { y: 0.62 },
+            colors: ['#f5c84c', '#fde68a', '#fbbf24'],
+          });
+        }
       } else if (game.phase === 'COMPLETED') {
         soundEngine.play('winner');
-        confetti({
-          particleCount: 150,
-          spread: 100,
-          origin: { y: 0.45 },
-          colors: ['#f5c84c', '#fde68a', '#dc2626', '#10b981'],
-        });
+        if (!prefersReduced) {
+          confetti({
+            particleCount: 130,
+            spread: 95,
+            origin: { y: 0.45 },
+            colors: ['#f5c84c', '#fde68a', '#dc2626', '#10b981'],
+          });
+          winnerTimer = window.setTimeout(() => {
+            confetti({
+              particleCount: 85,
+              angle: 60,
+              spread: 65,
+              origin: { x: 0.1, y: 0.6 },
+              colors: ['#f5c84c', '#fde68a', '#ffffff'],
+            });
+            confetti({
+              particleCount: 85,
+              angle: 120,
+              spread: 65,
+              origin: { x: 0.9, y: 0.6 },
+              colors: ['#f5c84c', '#fde68a', '#ffffff'],
+            });
+          }, 420);
+        }
       }
     }
+
+    return () => {
+      if (shuffleTimer) window.clearTimeout(shuffleTimer);
+      if (suspenseTimer) window.clearTimeout(suspenseTimer);
+      if (winnerTimer) window.clearTimeout(winnerTimer);
+    };
   }, [game.phase, game.currentRound, game.roundResult]);
 
   // Countdown tick audio during CARD_SELECTION
@@ -313,7 +376,7 @@ export function GameTablePage({
 
         {/* PHASE 1: CARD_SELECTION (15s timer) */}
         {game.phase === 'CARD_SELECTION' && (
-          <div className="flex w-full flex-col items-center">
+          <div className="animate-phase-enter flex w-full flex-col items-center">
             <div className="mb-6 flex flex-col items-center text-center">
               <CountdownTimer seconds={remainingSeconds} total={15} />
               <h2 className="font-royal mt-4 text-2xl sm:text-3xl font-bold text-[#f5c84c]">
@@ -351,6 +414,7 @@ export function GameTablePage({
                     revealedRole={isMine ? slot.revealedRole : null}
                     selectable={!taken && game.myCardSlot === null}
                     disabled={taken || game.myCardSlot !== null || busy}
+                    shuffleDeal={shuffleActive}
                     onClick={
                       !taken && game.myCardSlot === null
                         ? () => handleSelectCard(slot.slotIndex)
@@ -365,7 +429,7 @@ export function GameTablePage({
 
         {/* PHASE 2: RAJA_REVEAL */}
         {game.phase === 'RAJA_REVEAL' && (
-          <div className="flex w-full max-w-3xl flex-col items-center text-center">
+          <div className="animate-phase-enter flex w-full max-w-3xl flex-col items-center text-center">
             <Crown className="mb-2 h-10 w-10 text-[#f5c84c]" />
             <h2 className="font-royal text-3xl sm:text-4xl font-bold text-[#f5c84c]">
               RAJA HAS BEEN REVEALED!
@@ -383,6 +447,7 @@ export function GameTablePage({
                   isRevealed
                   revealedRole="RAJA"
                   topLeftName={rajaPlayer?.displayName || 'Raja'}
+                  suspense={suspenseActive}
                   disabled
                 />
               </div>
@@ -402,7 +467,7 @@ export function GameTablePage({
 
         {/* PHASE 3: POLICE_REVEAL */}
         {game.phase === 'POLICE_REVEAL' && (
-          <div className="flex w-full max-w-3xl flex-col items-center text-center">
+          <div className="animate-phase-enter flex w-full max-w-3xl flex-col items-center text-center">
             <Shield className="mb-2 h-10 w-10 text-[#60a5fa]" />
             <h2 className="font-royal text-3xl sm:text-4xl font-bold text-[#93c5fd]">
               {policePlayer?.displayName || 'Police'} is the Police!
@@ -420,6 +485,7 @@ export function GameTablePage({
                   isRevealed
                   revealedRole="POLICE"
                   topLeftName={policePlayer?.displayName || 'Police'}
+                  suspense={suspenseActive}
                   disabled
                 />
               </div>
@@ -429,7 +495,7 @@ export function GameTablePage({
 
         {/* PHASE 4: POLICE_GUESS */}
         {game.phase === 'POLICE_GUESS' && (
-          <div className="flex w-full flex-col items-center">
+          <div className="animate-phase-enter flex w-full flex-col items-center">
             <div className="mb-6 text-center">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#93c5fd]">
                 <ShieldAlert className="h-4 w-4" />
@@ -483,10 +549,12 @@ export function GameTablePage({
 
         {/* PHASE 5: RESULT_REVEAL */}
         {game.phase === 'RESULT_REVEAL' && game.roundResult && (
-          <div className="flex w-full flex-col items-center text-center">
+          <div className="animate-phase-enter flex w-full flex-col items-center text-center">
             <h2
               className={`font-royal text-4xl sm:text-5xl font-bold tracking-wide ${
-                game.roundResult.guessCorrect ? 'text-[#34d399]' : 'text-[#f87171]'
+                game.roundResult.guessCorrect
+                  ? 'animate-correct-pop text-[#34d399]'
+                  : 'animate-wrong-shake text-[#f87171]'
               }`}
             >
               {game.roundResult.guessCorrect ? 'SAHI PAKDE!' : 'GALAT PAKDE!'}
@@ -514,11 +582,16 @@ export function GameTablePage({
                     topLeftName={entry.displayName}
                     isRevealed
                     revealedRole={entry.role}
+                    suspense={suspenseActive}
                     disabled
                   />
                   <div
                     className={`animate-float-score mt-2 font-mono text-base font-bold tabular-nums ${
-                      entry.roundPoints > 0 ? 'text-[#34d399]' : 'text-[#f87171]'
+                      entry.roundPoints >= 800
+                        ? 'text-[#f5c84c]'
+                        : entry.roundPoints > 0
+                          ? 'text-[#34d399]'
+                          : 'text-[#f87171]'
                     }`}
                   >
                     +{entry.roundPoints}
@@ -531,7 +604,7 @@ export function GameTablePage({
 
         {/* PHASE 6: SCOREBOARD */}
         {game.phase === 'SCOREBOARD' && game.roundResult && (
-          <div className="flex w-full flex-col items-center">
+          <div className="animate-phase-enter flex w-full flex-col items-center">
             <ScoreboardTable
               roundResult={game.roundResult}
               autoAdvanceSeconds={remainingSeconds}

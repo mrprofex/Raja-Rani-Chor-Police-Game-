@@ -135,6 +135,7 @@ export function RoleArtwork({ role, alt }: { role: RoleKey; alt: string }) {
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      decoding="async"
       onError={() => setImgFailed(true)}
       className="h-full w-full object-cover object-top"
     />

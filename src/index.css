@@ -32,7 +32,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 3D Playing Card Flip Utilities */
+/* Smooth 3D Playing Card Flip Utilities */
 .card-perspective {
   perspective: 1200px;
 }
@@ -42,7 +42,8 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .card-inner.is-flipped {
@@ -62,47 +63,217 @@
   transform: rotateY(180deg);
 }
 
-/* Subtle gold shimmer on hover / active cards */
+/* Realistic card shuffle & deal entrance */
+@keyframes cardShuffleIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) translateX(var(--shuffle-x, 0px)) rotate(var(--shuffle-rot, -8deg)) scale(0.86);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(6px) translateX(calc(var(--shuffle-x, 0px) * -0.35)) rotate(calc(var(--shuffle-rot, -8deg) * -0.5)) scale(1.03);
+  }
+  72% {
+    transform: translateY(-3px) translateX(calc(var(--shuffle-x, 0px) * 0.12)) rotate(2deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-card-shuffle {
+  animation: cardShuffleIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Short suspense wobble before dramatic role flip */
+@keyframes cardSuspense {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.04) rotate(-2.5deg);
+  }
+  55% {
+    transform: scale(1.06) rotate(2.5deg);
+  }
+  80% {
+    transform: scale(1.03) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-card-suspense {
+  animation: cardSuspense 0.38s ease-in-out both;
+}
+
+/* Subtle gold glow around selected cards */
 @keyframes royalPulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.25), 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 1px rgba(245, 200, 76, 0.45), 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(245, 200, 76, 0.18);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14), 0 16px 40px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 0 3px rgba(245, 200, 76, 0.35), 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 200, 76, 0.38);
   }
 }
 
 .royal-glow {
-  animation: royalPulse 2.4s ease-in-out infinite;
+  animation: royalPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes urgentCountdownPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.animate-urgent-pulse {
+  animation: urgentCountdownPulse 0.75s ease-in-out infinite;
+}
+
+@keyframes phaseEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-phase-enter {
+  animation: phaseEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes correctPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-correct-pop {
+  animation: correctPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-8px); }
+  32% { transform: translateX(8px); }
+  48% { transform: translateX(-6px); }
+  64% { transform: translateX(5px); }
+  80% { transform: translateX(-2px); }
+}
+
+.animate-wrong-shake {
+  animation: wrongShake 0.48s ease-in-out both;
 }
 
 @keyframes floatScore {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.92);
+    transform: translateY(10px) scale(0.88);
   }
-  20% {
+  18% {
     opacity: 1;
-    transform: translateY(-2px) scale(1.06);
+    transform: translateY(-2px) scale(1.08);
   }
-  80% {
+  75% {
     opacity: 1;
     transform: translateY(-10px) scale(1);
   }
   100% {
-    opacity: 0;
-    transform: translateY(-22px) scale(0.96);
+    opacity: 0.92;
+    transform: translateY(-12px) scale(1);
   }
 }
 
 .animate-float-score {
-  animation: floatScore 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: floatScore 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatBadgeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.86);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.95);
+  }
+}
+
+.animate-float-badge {
+  animation: floatBadgeUp 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rowHighlightSweep {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-row-enter {
+  animation: rowHighlightSweep 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes crownFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+.animate-crown-float {
+  animation: crownFloat 2.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card-inner,
+  .animate-card-shuffle,
+  .animate-card-suspense,
   .royal-glow,
-  .animate-float-score {
+  .animate-urgent-pulse,
+  .animate-phase-enter,
+  .animate-correct-pop,
+  .animate-wrong-shake,
+  .animate-float-score,
+  .animate-float-badge,
+  .animate-row-enter,
+  .animate-crown-float {
     animation: none !important;
     transition: none !important;
   }

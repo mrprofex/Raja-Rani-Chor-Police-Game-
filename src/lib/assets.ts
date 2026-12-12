@@ -7,7 +7,9 @@ export const ROYAL_ASSETS = {
     RANI: '/src/assets/images/role_rani_1797080464444.jpg',
     POLICE: '/src/assets/images/role_police_1797080464276.jpg',
     CHOR: '/src/assets/images/role_chor_1797080464177.jpg',
-  } as Partial<Record<'RAJA' | 'RANI' | 'POLICE' | 'CHOR' | 'MANTRI' | 'SHIPAYI', string>>,
+    MANTRI: '/src/assets/images/role_mantri_1797084889094.jpg',
+    SHIPAYI: '/src/assets/images/role_shipayi_1797084887622.jpg',
+  } as Record<'RAJA' | 'RANI' | 'POLICE' | 'CHOR' | 'MANTRI' | 'SHIPAYI', string>,
 };
 
 export const ROLE_ACCENTS = {

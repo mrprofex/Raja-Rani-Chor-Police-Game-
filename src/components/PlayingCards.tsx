@@ -14,6 +14,7 @@ export function CardBackVisual({ label }: { label?: string }) {
           src={ROYAL_ASSETS.cardBack}
           alt="Royal playing card back"
           referrerPolicy="no-referrer"
+          decoding="async"
           onError={() => setFailed(true)}
           className="h-full w-full object-cover"
         />
@@ -44,6 +45,8 @@ export function InteractiveRoleCard({
   selectedTarget,
   disabled,
   autoAssigned,
+  shuffleDeal = false,
+  suspense = false,
   onClick,
 }: {
   slotIndex?: number;
@@ -56,23 +59,38 @@ export function InteractiveRoleCard({
   selectedTarget?: boolean;
   disabled?: boolean;
   autoAssigned?: boolean;
+  shuffleDeal?: boolean;
+  suspense?: boolean;
   onClick?: () => void;
 }) {
   const accent = revealedRole ? ROLE_ACCENTS[revealedRole] : null;
-  const isFlipped = isRevealed && Boolean(revealedRole);
+  const isFlipped = isRevealed && Boolean(revealedRole) && !suspense;
+
+  // Deterministic staggered shuffle offset for natural card-table dealing feel
+  const idx = slotIndex ?? 0;
+  const shuffleStyle = shuffleDeal
+    ? ({
+        animationDelay: `${idx * 65}ms`,
+        '--shuffle-x': `${(idx % 2 === 0 ? -1 : 1) * (18 + (idx % 3) * 10)}px`,
+        '--shuffle-rot': `${(idx % 2 === 0 ? -1 : 1) * (7 + idx * 1.5)}deg`,
+      } as React.CSSProperties)
+    : undefined;
 
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled || !onClick}
+      style={shuffleStyle}
       className={`card-perspective group relative aspect-[3/4] w-full max-w-[190px] rounded-[14px] text-left transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c84c] ${
+        shuffleDeal ? 'animate-card-shuffle' : ''
+      } ${suspense ? 'animate-card-suspense' : ''} ${
         selectable && !disabled
-          ? 'cursor-pointer hover:-translate-y-2 active:scale-[0.97]'
+          ? 'cursor-pointer hover:-translate-y-2.5 hover:scale-[1.03] active:scale-[0.96]'
           : disabled
             ? 'cursor-default'
             : 'cursor-pointer'
-      } ${selectedTarget ? 'scale-[1.03] -translate-y-1.5' : ''}`}
+      } ${selectedTarget ? 'scale-[1.04] -translate-y-2' : ''}`}
       aria-label={
         topLeftName
           ? `Player ${topLeftName} card`
@@ -84,13 +102,13 @@ export function InteractiveRoleCard({
       <div className={`card-inner ${isFlipped ? 'is-flipped' : ''}`}>
         {/* Back Face */}
         <div
-          className={`card-face border-2 ${
+          className={`card-face border-2 transition-shadow duration-200 ${
             selectedTarget
-              ? 'border-[#f5c84c] shadow-[0_0_28px_rgba(245,200,76,0.55)]'
+              ? 'border-[#f5c84c] royal-glow'
               : isMine
-                ? 'border-[#f5c84c]/80'
+                ? 'border-[#f5c84c]/90 royal-glow'
                 : selectable && !disabled
-                  ? 'border-[#d4af37]/55 group-hover:border-[#f5c84c] shadow-[0_10px_28px_rgba(0,0,0,0.5)]'
+                  ? 'border-[#d4af37]/55 group-hover:border-[#f5c84c] group-hover:shadow-[0_14px_34px_rgba(245,200,76,0.28)] shadow-[0_10px_28px_rgba(0,0,0,0.5)]'
                   : 'border-[#d4af37]/30'
           }`}
         >
@@ -112,7 +130,9 @@ export function InteractiveRoleCard({
           {/* Unclaimed prompt */}
           {!topLeftName && !claimedByName && selectable && (
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#060b16]/95 to-transparent px-2 pb-2.5 pt-6 text-center">
-              <span className="text-xs font-semibold text-[#f5c84c]">Tap to Select</span>
+              <span className="text-xs font-semibold text-[#f5c84c] group-hover:text-[#fde68a]">
+                Tap to Select
+              </span>
             </div>
           )}
 
@@ -171,17 +191,42 @@ export function CountdownTimer({ seconds, total = 15 }: { seconds: number; total
   const clamped = Math.max(0, Math.min(total, seconds));
   const isUrgent = clamped <= 5 && clamped > 0;
   const pct = Math.max(0, Math.min(100, (clamped / total) * 100));
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const strokeOffset = circumference * (1 - pct / 100);
 
   return (
-    <div className="flex flex-col items-center">
-      <div
-        className={`flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 font-mono text-3xl sm:text-4xl font-bold tabular-nums transition-colors ${
-          isUrgent
-            ? 'border-[#ef4444] bg-[#3a0d12]/80 text-[#fca5a5] shadow-[0_0_24px_rgba(239,68,68,0.45)]'
-            : 'border-[#f5c84c] bg-[#0b1324]/90 text-[#f5c84c] shadow-[0_0_20px_rgba(245,200,76,0.2)]'
-        }`}
-      >
-        {clamped}
+    <div className={`flex flex-col items-center ${isUrgent ? 'animate-urgent-pulse' : ''}`}>
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+          <circle
+            cx="40"
+            cy="40"
+            r={radius}
+            fill="rgba(11,19,36,0.9)"
+            stroke="rgba(24,36,62,0.95)"
+            strokeWidth="5"
+          />
+          <circle
+            cx="40"
+            cy="40"
+            r={radius}
+            fill="none"
+            stroke={isUrgent ? '#ef4444' : '#f5c84c'}
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeOffset}
+            className="transition-all duration-200"
+          />
+        </svg>
+        <span
+          className={`absolute font-mono text-3xl font-bold tabular-nums ${
+            isUrgent ? 'text-[#fca5a5]' : 'text-[#f5c84c]'
+          }`}
+        >
+          {clamped}
+        </span>
       </div>
       <div className="mt-2 h-1.5 w-32 overflow-hidden rounded-full bg-[#18243e]">
         <div
