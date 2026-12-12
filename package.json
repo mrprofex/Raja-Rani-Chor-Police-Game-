@@ -10,16 +10,21 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:store": "tsx scripts/migrate-store-to-neon.ts"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@google/genai": "^2.4.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/canvas-confetti": "^1.9.0",
+    "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.1.1",
     "canvas-confetti": "^1.9.4",
     "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.4",
     "express": "^4.21.2",
     "firebase": "^13.5.0",
     "firebase-admin": "^14.6.0",
@@ -31,6 +36,7 @@
     "socket.io-client": "^4.8.4",
     "vite": "^8.3.0",
     "vitest": "^5.1.2",
+    "ws": "^8.23.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -38,6 +44,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
+    "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
