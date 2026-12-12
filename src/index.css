@@ -12,6 +12,8 @@
     color: #f5ecd6;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+    overflow-x: clip;
   }
 
   body {
@@ -19,7 +21,7 @@
     min-height: 100vh;
     background-color: #060b16;
     color: #f5ecd6;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-royal {

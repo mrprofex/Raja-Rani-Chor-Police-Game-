@@ -110,7 +110,7 @@ export function LandingPage({
       </section>
 
       {/* How to Play */}
-      <section id="rules" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section id="rules" className="scroll-mt-16 mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="mb-10 max-w-xl">
           <h2 className="font-royal text-2xl font-bold text-[#f5c84c] sm:text-3xl">
             How a Round Unfolds
@@ -156,7 +156,7 @@ export function LandingPage({
       </section>
 
       {/* Role Points Reference */}
-      <section id="roles" className="border-t border-[#d4af37]/15 bg-[#09101f]/70">
+      <section id="roles" className="scroll-mt-16 border-t border-[#d4af37]/15 bg-[#09101f]/70">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>

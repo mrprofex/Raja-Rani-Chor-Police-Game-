@@ -43,13 +43,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     soundEngine.configure(soundEnabled, soundVolume);
   }, [soundEnabled, soundVolume]);
 
-  // Verify Firestore connectivity on boot and restore Firebase Auth session across refreshes
+  // Verify Firestore connectivity on boot and restore Firebase or session Auth across refreshes
   useEffect(() => {
+    const SESSION_STORAGE_KEY = 'rrcp_session_token';
     testConnection().catch(() => {});
 
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
         try {
+          window.localStorage.removeItem(SESSION_STORAGE_KEY);
           const idToken = await fbUser.getIdToken();
           setApiAuth(idToken, 'firebase');
           const { user: serverUser } = await apiRequest<{ user: PublicUser }>('/api/auth/me');
@@ -69,6 +71,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             soundVolume: serverUser.soundVolume,
           }).catch(() => {});
         } catch {
+          setApiAuth(null, null);
+          setUser(null);
+          setAuthToken(null);
+          setAuthProvider(null);
+        }
+        setAuthReady(true);
+        return;
+      }
+
+      // Restore email/password session token across refresh when no Firebase user is active
+      let savedToken: string | null = null;
+      try {
+        savedToken = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      } catch {
+        savedToken = null;
+      }
+      if (savedToken) {
+        try {
+          setApiAuth(savedToken, 'session');
+          const { user: serverUser } = await apiRequest<{ user: PublicUser }>('/api/auth/me');
+          setAuthToken(savedToken);
+          setAuthProvider('session');
+          setUser(serverUser);
+          setSoundEnabled(serverUser.soundEnabled);
+          setSoundVolume(serverUser.soundVolume);
+        } catch {
+          try {
+            window.localStorage.removeItem(SESSION_STORAGE_KEY);
+          } catch {
+            // ignore storage errors
+          }
           setApiAuth(null, null);
           setUser(null);
           setAuthToken(null);
@@ -95,6 +128,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+    try {
+      window.localStorage.setItem('rrcp_session_token', res.token);
+    } catch {
+      // ignore storage errors
+    }
     setApiAuth(res.token, 'session');
     setAuthToken(res.token);
     setAuthProvider('session');
@@ -110,6 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'POST',
         body: JSON.stringify({ displayName, email, password }),
       });
+      try {
+        window.localStorage.setItem('rrcp_session_token', res.token);
+      } catch {
+        // ignore storage errors
+      }
       setApiAuth(res.token, 'session');
       setAuthToken(res.token);
       setAuthProvider('session');
@@ -144,6 +187,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     if (authProvider === 'firebase') {
       await signOutFirebase().catch(() => {});
+    }
+    try {
+      window.localStorage.removeItem('rrcp_session_token');
+    } catch {
+      // ignore storage errors
     }
     setApiAuth(null, null);
     setAuthToken(null);

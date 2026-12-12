@@ -295,7 +295,7 @@ export function GameTablePage({
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#060b16] text-[#f5ecd6]">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[#060b16] text-[#f5ecd6]">
       {/* Table Backdrop */}
       {!backdropFailed && (
         <img
@@ -309,8 +309,8 @@ export function GameTablePage({
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#060b16]/85 via-[#060b16]/55 to-[#060b16]/90" />
 
       {/* Compact Top Game HUD */}
-      <header className="relative z-20 border-b border-[#d4af37]/20 bg-[#060b16]/85">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 w-full border-b border-[#d4af37]/20 bg-[#060b16]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#f5c84c] tabular-nums whitespace-nowrap">
               <span>ROUND {game.currentRound} / {game.totalRounds}</span>

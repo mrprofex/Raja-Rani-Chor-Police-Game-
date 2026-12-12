@@ -229,7 +229,7 @@ export function ReconnectionBanner({ status }: { status: string }) {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-16 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-lg border border-[#f5c84c]/50 bg-[#1a1305]/95 px-4 py-2 text-xs font-medium text-[#fde68a] shadow-2xl"
+      className="fixed left-1/2 top-[4.5rem] z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-lg border border-[#f5c84c]/50 bg-[#1a1305]/95 px-4 py-2 text-xs font-medium text-[#fde68a] shadow-2xl"
     >
       <WifiOff className="h-4 w-4 text-[#f5c84c]" />
       <span>{status === 'connecting' ? 'Connecting to royal table…' : 'Reconnecting… your seat and score are preserved.'}</span>

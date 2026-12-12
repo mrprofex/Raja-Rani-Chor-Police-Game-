@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -125,12 +126,53 @@ async function requireAuth(req: Request, res: Response, next: NextFunction) {
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
+  const configuredOrigins = [
+    ...(process.env.CORS_ORIGIN || '').split(','),
+    ...(process.env.CLIENT_URL || '').split(','),
+    ...(process.env.APP_URL || '').split(','),
+  ]
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter((o) => o && o !== 'MY_APP_URL');
+
+  const isOriginAllowed = (origin: string | undefined): boolean => {
+    if (!origin) return true; // non-browser clients / same-origin
+    if (configuredOrigins.length === 0) return true; // no allowlist set (local/preview dev)
+    const normalized = origin.trim().replace(/\/+$/, '');
+    return configuredOrigins.includes(normalized);
+  };
+
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && isOriginAllowed(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Auth-Provider');
+    }
+    if (req.method === 'OPTIONS') {
+      if (origin && !isOriginAllowed(origin)) {
+        res.status(403).json({ error: 'CORS origin denied.' });
+        return;
+      }
+      res.sendStatus(204);
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '100kb' }));
 
   const server = http.createServer(app);
   const io = new SocketIOServer(server, {
     cors: {
-      origin: true,
+      origin: (origin, callback) => {
+        if (isOriginAllowed(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('CORS origin not allowed'));
+        }
+      },
       credentials: true,
     },
     pingInterval: 10000,

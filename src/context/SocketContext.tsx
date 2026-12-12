@@ -35,13 +35,21 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const envSocketUrl = (
+      (import.meta.env.VITE_SOCKET_URL as string | undefined)?.trim() ||
+      (import.meta.env.VITE_API_URL as string | undefined)?.trim() ||
+      ''
+    ).replace(/\/+$/, '');
+    const socketUrl = envSocketUrl || window.location.origin;
+
     setConnectionStatus('connecting');
-    const s = io(window.location.origin, {
+    const s = io(socketUrl, {
       auth: {
         token: authToken,
         authType: authProvider || 'session',
       },
       transports: ['websocket', 'polling'],
+      withCredentials: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,

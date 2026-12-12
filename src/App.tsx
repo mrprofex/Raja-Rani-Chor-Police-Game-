@@ -297,7 +297,7 @@ function RoyalAppInner() {
   const isGameTable = effectiveRoute === 'game' && activeGame !== null;
 
   return (
-    <div className="min-h-screen bg-[#060b16] text-[#f5ecd6]">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#060b16] text-[#f5ecd6]">
       {!isGameTable && (
         <Navbar
           route={effectiveRoute}

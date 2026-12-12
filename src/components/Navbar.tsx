@@ -25,16 +25,16 @@ interface NavbarProps {
 
 export function Navbar({ route, user, onNavigate, onLogout }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#d4af37]/20 bg-[#060b16]/95">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 w-full border-b border-[#d4af37]/20 bg-[#060b16]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6">
         {/* Zone 1: Single-line Brand wordmark */}
         <button
           type="button"
           onClick={() => onNavigate(user ? 'dashboard' : 'landing')}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer"
+          className="flex min-w-0 items-center gap-2 text-left sm:gap-2.5 cursor-pointer"
         >
           <BrandCrownIcon className="h-6 w-6 shrink-0" />
-          <span className="font-royal text-base sm:text-lg font-bold tracking-wide text-[#f5c84c] whitespace-nowrap">
+          <span className="font-royal truncate text-sm font-bold tracking-wide text-[#f5c84c] sm:text-lg whitespace-nowrap">
             Raja Rani Chor Police
           </span>
         </button>

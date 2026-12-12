@@ -1,6 +1,13 @@
 let activeToken: string | null = null;
 let activeAuthProvider: 'firebase' | 'session' | null = null;
 
+const rawApiBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || '';
+const API_BASE_URL = rawApiBase.replace(/\/+$/, '');
+
+export function getApiBaseUrl(): string {
+  return API_BASE_URL;
+}
+
 export function setApiAuth(token: string | null, provider: 'firebase' | 'session' | null) {
   activeToken = token;
   activeAuthProvider = provider;
@@ -25,7 +32,8 @@ export async function apiRequest<T>(
     headers.set('X-Auth-Provider', activeAuthProvider);
   }
 
-  const response = await fetch(path, {
+  const url = /^https?:\/\//i.test(path) ? path : `${API_BASE_URL}${path}`;
+  const response = await fetch(url, {
     ...options,
     headers,
   });
