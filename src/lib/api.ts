@@ -38,11 +38,19 @@ export async function apiRequest<T>(
     headers,
   });
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message =
-      (data && typeof data.error === 'string' && data.error) ||
-      `Request failed (${response.status})`;
+  const contentType = response.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? await response.json().catch(() => ({})) : {};
+
+  if (!response.ok || (path.startsWith('/api/') && !isJson)) {
+    const misconfigured =
+      path.startsWith('/api/') &&
+      !API_BASE_URL &&
+      (response.status === 405 || contentType.includes('text/html'));
+    const message = misconfigured
+      ? 'Backend API is not connected. Set VITE_API_URL to your deployed Node.js backend URL and redeploy.'
+      : (data && typeof data.error === 'string' && data.error) ||
+        `Request failed (${response.status})`;
     throw new Error(message);
   }
   return data as T;
