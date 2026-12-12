@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #060b16;
+    color: #f5ecd6;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #060b16;
+    color: #f5ecd6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-royal {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3D Playing Card Flip Utilities */
+.card-perspective {
+  perspective: 1200px;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-face-front {
+  transform: rotateY(180deg);
+}
+
+/* Subtle gold shimmer on hover / active cards */
+@keyframes royalPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.25), 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14), 0 16px 40px rgba(0, 0, 0, 0.6);
+  }
+}
+
+.royal-glow {
+  animation: royalPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes floatScore {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.06);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.96);
+  }
+}
+
+.animate-float-score {
+  animation: floatScore 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner,
+  .royal-glow,
+  .animate-float-score {
+    animation: none !important;
+    transition: none !important;
+  }
+}

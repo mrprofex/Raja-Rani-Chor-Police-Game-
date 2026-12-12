@@ -1,0 +1,6 @@
+{
+  "name": "Raja Rani Chor Police",
+  "description": "Real-time multiplayer royal Indian card game with private rooms, server-authoritative role distribution, 15-second card selection, Police guessing, live scoreboards, and final rankings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

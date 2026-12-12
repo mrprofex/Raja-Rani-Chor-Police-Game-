@@ -1,0 +1,164 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 16 && code.matches('^[A-Z0-9\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'avatarUrl',
+          'soundEnabled',
+          'soundVolume',
+          'totalGames',
+          'totalWins',
+          'firstPlaceFinishes',
+          'totalPoints',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 40
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500))
+        && (!('soundEnabled' in data) || data.soundEnabled is bool)
+        && (!('soundVolume' in data) || (data.soundVolume is number && data.soundVolume >= 0 && data.soundVolume <= 1))
+        && (!('totalGames' in data) || (data.totalGames is number && data.totalGames >= 0 && data.totalGames <= 1000000))
+        && (!('totalWins' in data) || (data.totalWins is number && data.totalWins >= 0 && data.totalWins <= 1000000))
+        && (!('firstPlaceFinishes' in data) || (data.firstPlaceFinishes is number && data.firstPlaceFinishes >= 0 && data.firstPlaceFinishes <= 1000000))
+        && (!('totalPoints' in data) || (data.totalPoints is number && data.totalPoints >= 0 && data.totalPoints <= 1000000000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchSummary(data) {
+      return data.keys().hasAll([
+          'matchId',
+          'userId',
+          'roomCode',
+          'playerCount',
+          'totalRounds',
+          'finalScore',
+          'finalRank',
+          'winnerName',
+          'durationSec',
+          'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'matchId',
+          'userId',
+          'roomCode',
+          'displayName',
+          'playerCount',
+          'totalRounds',
+          'finalScore',
+          'finalRank',
+          'winnerName',
+          'durationSec',
+          'completedAt'
+        ])
+        && isValidId(data.matchId)
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidRoomCode(data.roomCode)
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 40))
+        && data.playerCount is number
+        && data.playerCount >= 4
+        && data.playerCount <= 6
+        && data.totalRounds is number
+        && data.totalRounds >= 1
+        && data.totalRounds <= 500
+        && data.finalScore is number
+        && data.finalScore >= 0
+        && data.finalScore <= 1000000
+        && data.finalRank is number
+        && data.finalRank >= 1
+        && data.finalRank <= 6
+        && data.winnerName is string
+        && data.winnerName.size() >= 1
+        && data.winnerName.size() <= 40
+        && data.durationSec is number
+        && data.durationSec >= 0
+        && data.durationSec <= 864000
+        && data.completedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['soundEnabled', 'soundVolume', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['totalGames', 'totalWins', 'firstPlaceFinishes', 'totalPoints', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      match /matchHistory/{matchId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(matchId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(matchId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidMatchSummary(incoming())
+          && incoming().matchId == matchId
+          && incoming().userId == userId
+          && incoming().completedAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

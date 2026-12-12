@@ -1,0 +1,1241 @@
+MASTER PROMPT — RAJA RANI CHOR POLICE
+
+Full-Stack Real-Time Multiplayer Web Game
+
+Build a complete, production-ready multiplayer web application called Raja Rani Chor Police.
+
+This is a private online multiplayer card game where friends create a room, invite other players using a shareable invitation link, join the lobby, and play together in real time.
+
+This must be a fully functional game, not just a frontend design or clickable prototype. Implement the actual game logic, authentication, database, real-time communication, room management, scoring, reconnection, and final rankings.
+
+Do not use fake functionality, simulated multiplayer, hardcoded demo users, or fake scores.
+
+---
+
+1. TECHNOLOGY STACK
+
+Use the following architecture:
+
+Frontend:
+
+- Next.js with TypeScript.
+- Tailwind CSS.
+- Responsive design for desktop, tablet, and mobile.
+- Lucide icons.
+- Smooth CSS animations and Framer Motion where useful.
+
+Backend:
+
+- Node.js with TypeScript.
+- REST APIs for authentication-related operations and persistent data.
+- Socket.IO for real-time multiplayer communication.
+- Server-authoritative game engine.
+- Persistent Node.js server for maintaining WebSocket connections.
+
+Database:
+
+- Neon PostgreSQL.
+- Use Prisma ORM.
+- Store users, profiles, rooms, room members, matches, rounds, scores, and game history.
+
+Authentication:
+
+- Google Sign-In.
+- Normal email and password registration.
+- Login and logout.
+- Secure password hashing.
+- Session management.
+- Protected user routes.
+
+Hosting architecture:
+
+- Frontend can be hosted on Vercel.
+- Persistent Socket.IO backend should be hosted on a suitable persistent Node.js hosting platform.
+- Neon should be used as the main PostgreSQL database.
+
+Do not assume that Vercel serverless functions can maintain persistent Socket.IO connections.
+
+Keep frontend, backend, and database configurations properly separated.
+
+Use environment variables for all secrets and connection strings. Never expose database credentials or authentication secrets in frontend code.
+
+---
+
+2. GAME IDENTITY AND DESIGN
+
+The website should have a premium royal gaming appearance.
+
+Design direction:
+
+- Dark navy and black background.
+- Royal gold borders and accents.
+- Deep red highlights.
+- Elegant typography.
+- Beautiful playing cards.
+- Royal Indian visual elements.
+- Smooth card flip animations.
+- Suspenseful countdown animations.
+- Professional scoreboard.
+- Beautiful winner celebration.
+
+The design should feel like a polished online multiplayer gaming platform.
+
+Do not make it look like a basic school project.
+
+Use consistent design across all pages.
+
+The UI must be mobile-first and fully responsive.
+
+Use English for the interface.
+
+Avoid unnecessary menus and complicated navigation.
+
+---
+
+3. USER AUTHENTICATION
+
+Create the following pages:
+
+- Landing page.
+- Login page.
+- Registration page.
+- Forgot password page.
+- User dashboard.
+- User profile.
+
+Users must be able to:
+
+1. Register using email and password.
+2. Sign in using Google.
+3. Sign in using an existing account.
+4. Set their display name.
+5. Change their profile information.
+6. View their match history.
+7. View their overall gaming statistics.
+
+Each user must have a unique account ID.
+
+Display names must be shown in the game.
+
+Do not allow duplicate active identities in the same room.
+
+---
+
+4. DASHBOARD
+
+After login, show a clean gaming dashboard.
+
+Main actions:
+
+- Create New Game.
+- Join Game.
+- My Games.
+- Match History.
+- My Statistics.
+- Profile.
+- Logout.
+
+Dashboard should show:
+
+- Total games played.
+- Total wins.
+- First-place finishes.
+- Total points earned.
+- Recent matches.
+
+Only display actual database-backed information.
+
+Do not generate fake statistics.
+
+---
+
+5. CREATE GAME ROOM
+
+When a user clicks Create New Game, open a room configuration screen.
+
+The host must choose:
+
+Player count:
+
+- 4 players.
+- 5 players.
+- 6 players.
+
+Number of rounds:
+
+- Default: 100 rounds.
+- Host can enter a custom number.
+- Validate the input.
+- Minimum 1 round.
+- Set a reasonable maximum limit.
+
+Room visibility:
+
+- Private rooms only.
+
+The host creates the room.
+
+After successful creation:
+
+- Generate a unique room ID.
+- Generate a secure invitation token.
+- Generate a shareable invitation URL.
+- Show the room ID.
+- Show a Copy Invitation Link button.
+- Add a native share option on supported mobile devices.
+
+Example invitation structure:
+
+https://yourdomain.com/join/INVITATION_TOKEN
+
+Only users with a valid invitation link should be able to enter a private room.
+
+Do not expose secret room tokens in public API responses.
+
+---
+
+6. WAITING LOBBY
+
+Create a real-time waiting lobby.
+
+Display:
+
+- Room ID.
+- Host name.
+- Maximum player count.
+- Current player count.
+- Configured rounds.
+- Player list.
+- Player connection status.
+- Ready status.
+
+The room should automatically update whenever someone joins or leaves.
+
+Host controls:
+
+- Start Game.
+- Copy Invite Link.
+- Transfer Host, if needed.
+- Cancel Room.
+
+Players:
+
+- Join the room.
+- Set or update their display name.
+- Mark themselves ready.
+- Wait for the host.
+
+Game cannot start until:
+
+- At least four players have joined.
+- The required player slots are filled according to the selected player count.
+- All required players are connected and ready.
+
+Lock the room once the game begins. New users must not be allowed to enter an active match.
+
+---
+
+7. ROLE AND CARD DISTRIBUTION
+
+This is the core game logic.
+
+Every round must contain exactly one card for each player.
+
+The mandatory roles are:
+
+Role| Points
+Raja| 1000
+Rani| 800
+Police| 500
+Chor| 0
+Mantri| 300
+Shipayi| 100
+
+Role distribution:
+
+4 players:
+
+- Raja
+- Rani
+- Police
+- Chor
+
+5 players:
+
+- Raja
+- Rani
+- Police
+- Chor
+- Mantri
+
+6 players:
+
+- Raja
+- Rani
+- Police
+- Chor
+- Mantri
+- Shipayi
+
+Important rules:
+
+- Raja, Rani, Police and Chor are compulsory.
+- Mantri is automatically included when there are 5 players.
+- Shipayi is automatically included when there are 6 players.
+- Exactly one copy of each required role must exist.
+- Randomize the cards on every round.
+- Never repeat a role within the same round.
+- Never allow a role to be assigned twice.
+
+The server must generate and distribute the cards.
+
+Never send all players' hidden roles to every browser.
+
+Each player should only receive their own private role information.
+
+---
+
+8. CARD SELECTION — 15 SECOND COUNTDOWN
+
+After the host starts the game, begin the first round.
+
+Display the same number of hidden cards as the number of players.
+
+Each card should have:
+
+- Royal card-back design.
+- Player selection interaction.
+- Smooth hover animation.
+- Tap animation.
+- Hidden role information.
+
+Each player must select exactly one card.
+
+Selection timer: 15 seconds.
+
+Display a large countdown:
+
+15 → 14 → 13 → ... → 1.
+
+Rules:
+
+1. Players can select only one card.
+2. A selected card must be reserved atomically by the server.
+3. Two players must never receive the same card.
+4. Other players should see that a card has been selected, but must not see its role.
+5. A player can only see their own role.
+6. Once selection is locked, the player cannot change their card.
+
+If someone does not select a card within 15 seconds:
+
+- Automatically assign a randomly available card.
+- Do not wait indefinitely.
+- Notify the player that their card was automatically assigned.
+
+If everyone selects before the countdown ends, proceed immediately to the next phase.
+
+All timers must be controlled by the server, not individual browser clocks.
+
+---
+
+9. RAJA REVEAL PHASE
+
+After every player has received a card, reveal the Raja.
+
+The Raja card should flip with a special royal animation.
+
+Display:
+
+"RAJA HAS BEEN REVEALED!"
+
+Show the Raja's display name.
+
+Display the royal dialogue:
+
+"Police! Police! Chor ko pakdo!"
+
+The Raja should have a Continue/Pass button to move the game into the Police reveal phase.
+
+Other players should see the same game event simultaneously.
+
+Do not reveal other hidden cards at this stage.
+
+---
+
+10. POLICE REVEAL PHASE
+
+After the Raja phase, reveal the Police card.
+
+Show the Police player's display name.
+
+Display the dialogue:
+
+"Ji Maharaj!"
+
+The Police player should receive a clear instruction:
+
+"Find the Chor!"
+
+The Police card should flip with a dramatic animation.
+
+Only the Police player's role is revealed publicly.
+
+All other unrevealed role cards must remain hidden.
+
+---
+
+11. POLICE GUESS PHASE
+
+This is the most important interactive part of the game.
+
+After Police is revealed:
+
+Display the remaining unrevealed player cards.
+
+Each card should display the player's name in the top-left corner.
+
+Example:
+
+- Vivek
+- Aman
+- Rohit
+- Rahul
+
+The Police player must select exactly one player.
+
+Important restrictions:
+
+- Police cannot select themselves.
+- Police cannot select the already revealed Raja.
+- Police must select one of the remaining hidden cards.
+- Other players can watch the selection but cannot make the guess.
+- Only the Police player can submit the final guess.
+
+Show a confirmation step:
+
+"Are you sure you want to select this player?"
+
+Buttons:
+
+- Confirm Guess.
+- Cancel.
+
+After confirmation, submit the guess to the server.
+
+Prevent duplicate guesses and multiple submissions.
+
+---
+
+12. GUESS RESULT AND ANIMATIONS
+
+There are two possible results.
+
+Scenario A: Police catches the Chor
+
+When the selected player is actually the Chor:
+
+Display a dramatic success animation.
+
+Main announcement:
+
+"SAHI PAKDE!"
+
+Secondary message:
+
+"Chor [PLAYER NAME] hai!"
+
+Use:
+
+- Green success animation.
+- Card reveal animation.
+- Victory sound.
+- Confetti or suitable celebration.
+- Clear role reveal.
+
+Scenario B: Police catches the wrong player
+
+When the selected player is not the Chor:
+
+Display:
+
+"GALAT PAKDE!"
+
+Then reveal the actual Chor.
+
+Main announcement:
+
+"Chor [PLAYER NAME] hai!"
+
+Use:
+
+- Red mistake animation.
+- Dramatic sound effect.
+- Actual Chor card reveal.
+- Wrong guess notification.
+
+Every player must see the same result at approximately the same time.
+
+Do not reveal the actual Chor before the Police submits a guess.
+
+---
+
+13. SCORING ENGINE
+
+Implement the following scoring rules exactly.
+
+Normal scoring:
+
+Role| Points
+Raja| +1000
+Rani| +800
+Police| +500
+Chor| +0
+Mantri| +300
+Shipayi| +100
+
+Correct Police Guess
+
+If Police correctly identifies the Chor:
+
+- Raja receives 1000 points.
+- Rani receives 800 points.
+- Police receives 500 points.
+- Chor receives 0 points.
+- Mantri receives 300 points, if present.
+- Shipayi receives 100 points, if present.
+
+Wrong Police Guess
+
+If Police selects the wrong player:
+
+- Police receives the Chor's points: 0.
+- Chor receives the Police's points: 500.
+- Raja receives 1000.
+- Rani receives 800.
+- Mantri receives 300, if present.
+- Shipayi receives 100, if present.
+
+Important:
+
+Only Police and Chor exchange points when Police guesses incorrectly.
+
+All other players receive their normal role points.
+
+Do not confuse the selected wrong player with the actual Chor when calculating scores.
+
+Calculate the result on the server.
+
+Use a database transaction or an equivalent safe mechanism to ensure that each round is scored exactly once.
+
+Prevent duplicate scoring if a socket reconnects or a client resubmits an event.
+
+---
+
+14. LIVE SCOREBOARD
+
+After every round, show a scoreboard.
+
+Display:
+
+Player| Role| Round Points| Total Points
+
+The scoreboard must:
+
+- Show all players.
+- Show each player's current-round points.
+- Show their cumulative points.
+- Highlight the round winner or highest scorer.
+- Animate score increases.
+- Update everyone in real time.
+
+When points are added:
+
+- Animate the number increasing.
+- Show a temporary +1000, +800, +500, etc.
+- Use green or gold point animations.
+- Play a pleasant scoring sound.
+
+After the scoreboard display period:
+
+1. Automatically hide the scoreboard.
+2. Start the next round.
+3. Shuffle the cards again.
+4. Start a fresh 15-second selection timer.
+
+This should happen automatically without requiring the host to manually start every round.
+
+Only the first round should be started by the host.
+
+All subsequent rounds must proceed automatically.
+
+---
+
+15. ROUND MANAGEMENT
+
+Display:
+
+- Current Round.
+- Total Rounds.
+- Progress indicator.
+- Current player count.
+- Live game status.
+
+Example:
+
+ROUND 12 / 100
+
+After each completed round:
+
+- Save the result.
+- Save the role assignment securely.
+- Save the Police guess.
+- Save whether the guess was correct.
+- Save individual round points.
+- Update cumulative scores.
+- Move to the next round.
+
+All players must see the same round number and phase.
+
+Do not create duplicate rounds.
+
+Do not skip rounds because of page refreshes or socket reconnections.
+
+---
+
+16. FINAL RESULTS AND RANKINGS
+
+When all configured rounds are complete:
+
+Stop the game.
+
+Calculate the final total score for every player using the server-side records.
+
+Display an animated final leaderboard.
+
+Ranking:
+
+- 1st Place.
+- 2nd Place.
+- 3rd Place.
+- Remaining positions.
+
+Sort players by final total score in descending order.
+
+If two or more players have the same score:
+
+- Apply a consistent tie-ranking rule.
+- Display equal positions when appropriate.
+- Do not randomly change a player's rank.
+
+Use a dramatic winner announcement.
+
+Include:
+
+- Gold crown for first place.
+- Silver visual for second place.
+- Bronze visual for third place.
+- Animated final scores.
+- Total rounds played.
+- Match duration.
+- Each player's final score.
+
+Add buttons:
+
+- Play Again.
+- Return to Dashboard.
+- View Match Details.
+
+Play Again should create a new match configuration using the existing room members, with everyone's consent.
+
+Do not overwrite previous match results.
+
+---
+
+17. SOUND SYSTEM
+
+Create an engaging sound system.
+
+Use original, royalty-free, or appropriately licensed audio assets.
+
+Required sounds:
+
+1. Card selection sound.
+2. Card shuffle sound.
+3. Countdown ticking.
+4. Final countdown warning.
+5. Card flip sound.
+6. Raja reveal sound.
+7. Police reveal sound.
+8. Correct guess sound.
+9. Wrong guess sound.
+10. Score increase sound.
+11. Round completion sound.
+12. Winner celebration sound.
+
+Add:
+
+- Sound On/Off button.
+- Volume control.
+- Sound preferences saved per user.
+
+The sound must be synchronized with game events.
+
+Do not play sounds continuously or excessively.
+
+Respect browser autoplay restrictions. Enable sound after a user interaction.
+
+If audio files are not available, create a clean sound asset structure and use simple original Web Audio effects where appropriate. Do not leave nonfunctional sound buttons.
+
+---
+
+18. IMPORTANT: NO UNINTENDED MATCH DISCONNECTION
+
+This requirement is extremely important.
+
+A player must remain part of the match until they explicitly select Leave Game.
+
+Implement reliable reconnection.
+
+Browser refresh
+
+If a player refreshes the browser:
+
+- Do not remove them from the room.
+- Restore their authentication session.
+- Restore their active match.
+- Restore their player ID.
+- Restore their role privately.
+- Restore the current round.
+- Restore the current game phase.
+- Restore their score.
+- Restore the remaining timer.
+- Restore the correct game screen.
+
+Browser back button
+
+If a player presses the browser back button:
+
+- Do not automatically leave the game.
+- Do not destroy their room membership.
+- Do not reset the match.
+- Provide a safe navigation confirmation if they attempt to leave the game page.
+- When they return, restore their current match.
+
+Minimize or close the application
+
+If a player minimizes the browser or temporarily loses internet:
+
+- Mark them temporarily disconnected.
+- Preserve their room membership.
+- Preserve their role and score.
+- Allow them to reconnect to the same match.
+
+Reconnection
+
+When a player reconnects:
+
+- Verify their authenticated identity.
+- Verify room membership.
+- Restore their private game state.
+- Synchronize the latest server state.
+- Send the current timer's remaining duration.
+- Do not assign a new card.
+- Do not duplicate score updates.
+
+Use persistent player membership and reconnection tokens where appropriate.
+
+Do not rely on Socket.IO connection status alone to decide whether someone has left the room.
+
+Explicit Leave Game
+
+Only the Leave Game button should initiate an intentional departure.
+
+Before leaving, show:
+
+"Are you sure you want to leave this match?"
+
+Buttons:
+
+- Stay in Game.
+- Leave Game.
+
+After confirmation:
+
+- Mark the player as intentionally left.
+- Handle the active match safely.
+- Do not delete historical scores or completed round records.
+
+Do not confuse a temporary disconnect with an intentional leave.
+
+---
+
+19. HOST TRANSFER
+
+The original room creator is the host.
+
+If the host temporarily disconnects:
+
+- Keep the match active.
+- Automatically transfer host privileges to another eligible connected player.
+- Prefer the longest-standing connected player.
+- Update the room host ID on the server.
+- Notify every player.
+
+If the original host reconnects:
+
+- Do not automatically take host privileges back.
+- Keep the newly assigned host unless an authorized transfer occurs.
+
+The host must not have access to other players' hidden roles simply because they created the room.
+
+Host privileges should only control room-level actions.
+
+The host must not be able to modify scores or change a player's hidden role during an active match.
+
+---
+
+20. DATABASE DESIGN
+
+Use Neon PostgreSQL with Prisma.
+
+Create a proper relational database structure.
+
+Suggested tables:
+
+User
+
+- id
+- displayName
+- email
+- passwordHash (nullable for Google-only accounts)
+- googleId (nullable)
+- avatar
+- createdAt
+- updatedAt
+
+GameRoom
+
+- id
+- roomCode
+- invitationTokenHash
+- hostUserId
+- maxPlayers
+- totalRounds
+- roomStatus
+- createdAt
+- updatedAt
+
+RoomMember
+
+- id
+- roomId
+- userId
+- displayName
+- isReady
+- membershipStatus
+- joinedAt
+- leftAt
+
+Match
+
+- id
+- roomId
+- status
+- currentRound
+- totalRounds
+- startedAt
+- completedAt
+
+MatchPlayer
+
+- id
+- matchId
+- userId
+- displayName
+- totalScore
+- finalRank
+
+GameRound
+
+- id
+- matchId
+- roundNumber
+- gamePhase
+- selectionDeadline
+- completedAt
+- policeUserId
+- selectedUserId
+- actualChorUserId
+- guessCorrect
+- scoredAt
+
+RoundRole
+
+- id
+- roundId
+- userId
+- role
+- pointsAwarded
+
+GameEvent
+
+- id
+- matchId
+- roundId
+- eventType
+- eventData
+- createdAt
+
+Use proper foreign keys, indexes, unique constraints, and database transactions.
+
+Add timestamps to important records.
+
+Never store plaintext passwords.
+
+Never store invitation tokens in plaintext if they are intended to act as secrets.
+
+Do not expose RoundRole records containing other players' hidden roles to ordinary clients before the reveal phase.
+
+Implement server-side authorization for all database operations.
+
+---
+
+21. GAME SECURITY AND ANTI-CHEAT
+
+This is a multiplayer game, so implement basic security from the beginning.
+
+Requirements:
+
+- Server-authoritative role assignment.
+- Server-authoritative card selection.
+- Server-authoritative timers.
+- Server-authoritative guessing.
+- Server-authoritative scoring.
+- Server-authoritative round transitions.
+- Validate room membership for every socket event.
+- Validate player identity.
+- Prevent users from selecting another player's card.
+- Prevent multiple role assignments.
+- Prevent multiple guesses.
+- Prevent duplicate score submissions.
+- Prevent unauthorized room entry.
+- Validate every API request.
+- Rate-limit sensitive operations.
+- Use secure authentication cookies.
+- Protect against common web security vulnerabilities.
+
+Do not trust player IDs, role IDs, scores, or round results sent by the browser.
+
+The client should only request actions. The server must validate and execute them.
+
+---
+
+22. REAL-TIME SOCKET EVENTS
+
+Create a well-organized Socket.IO event architecture.
+
+Example events:
+
+Client to server:
+
+- room:create
+- room:join
+- room:ready
+- room:start
+- room:leave
+- game:select-card
+- game:continue-raja-phase
+- game:submit-guess
+- game:request-state
+- room:transfer-host
+
+Server to client:
+
+- room:created
+- room:updated
+- room:player-joined
+- room:player-disconnected
+- room:host-changed
+- game:started
+- game:round-started
+- game:card-selected
+- game:cards-assigned
+- game:private-role
+- game:timer-updated
+- game:raja-revealed
+- game:police-revealed
+- game:guess-result
+- game:score-updated
+- game:round-completed
+- game:match-completed
+- game:state-restored
+- game:error
+
+Use acknowledgement callbacks for important client actions.
+
+Validate event payloads with a schema validation library such as Zod.
+
+Use authenticated sockets.
+
+Do not broadcast private role information to the entire room.
+
+---
+
+23. GAME STATE MANAGEMENT
+
+Create a centralized server-side game engine.
+
+Use clear game phases:
+
+- WAITING
+- READY
+- CARD_SELECTION
+- RAJA_REVEAL
+- POLICE_REVEAL
+- POLICE_GUESS
+- RESULT_REVEAL
+- SCOREBOARD
+- NEXT_ROUND
+- COMPLETED
+
+Only valid phase transitions should be allowed.
+
+The server should maintain the authoritative game state.
+
+Persist enough state to restore the match after:
+
+- Browser refresh.
+- Player disconnection.
+- Server restart.
+- Socket reconnection.
+
+On server restart, recover active matches from the database.
+
+Use safe timer recovery: calculate remaining time from persisted server timestamps rather than trusting old browser countdowns.
+
+Ensure that two server processes cannot advance and score the same round simultaneously. Use appropriate database locking, transactions, or distributed coordination.
+
+Do not use localStorage as the authoritative source of game state.
+
+---
+
+24. UI PAGES AND COMPONENTS
+
+Build the following pages:
+
+1. Landing Page.
+2. Login.
+3. Register.
+4. Forgot Password.
+5. Dashboard.
+6. Create Room.
+7. Join Room.
+8. Waiting Lobby.
+9. Game Screen.
+10. Scoreboard.
+11. Final Results.
+12. Match History.
+13. Match Details.
+14. User Profile.
+
+Suggested reusable components:
+
+- Navbar.
+- RoyalButton.
+- PlayerCard.
+- HiddenGameCard.
+- RevealedRoleCard.
+- CountdownTimer.
+- PlayerList.
+- RoomInformation.
+- GamePhaseBanner.
+- RoyalAnnouncement.
+- PoliceGuessPanel.
+- ScoreboardTable.
+- RoundProgress.
+- WinnerPodium.
+- SoundController.
+- ReconnectionBanner.
+- LeaveGameDialog.
+
+Keep components modular and reusable.
+
+Do not put the entire application into one large component.
+
+---
+
+25. MOBILE RESPONSIVENESS
+
+The game must work properly on mobile devices.
+
+Important:
+
+- Cards must fit smaller screens.
+- Buttons must be easy to tap.
+- Countdown must remain visible.
+- Player names must not overflow.
+- Scoreboard must be readable.
+- Animations must not block interaction.
+- The game should work in portrait and landscape modes.
+- Handle mobile browser backgrounding and reconnection.
+
+Never require desktop access to play.
+
+---
+
+26. ERROR HANDLING AND LOADING STATES
+
+Implement proper error handling.
+
+Examples:
+
+- Invalid invitation link.
+- Room is full.
+- Match already started.
+- Player not authorized.
+- Duplicate card selection.
+- Invalid guess.
+- Authentication expired.
+- Database connection failure.
+- Socket disconnection.
+- Reconnection failure.
+- Host transfer failure.
+
+Display understandable messages.
+
+Provide loading indicators where needed.
+
+Do not leave users stuck on a blank screen.
+
+Add a visible reconnecting indicator.
+
+---
+
+27. TESTING REQUIREMENTS
+
+Before considering the application complete, test the actual multiplayer flow.
+
+Test cases:
+
+1. Four players create and join a room.
+2. Five players join and Mantri is included.
+3. Six players join and Shipayi is included.
+4. Cards are randomly shuffled.
+5. No duplicate roles occur.
+6. Every player gets exactly one card.
+7. Players cannot see other players' private roles.
+8. Fifteen-second timer works.
+9. Unselected players get automatic random cards.
+10. Raja reveal works.
+11. Police reveal works.
+12. Police can select only eligible players.
+13. Correct guess calculates the correct score.
+14. Wrong guess exchanges Police and Chor points correctly.
+15. Scoreboard updates for everyone.
+16. Next round starts automatically.
+17. Final leaderboard ranks players correctly.
+18. Browser refresh restores the active match.
+19. Browser back does not remove a player.
+20. Temporary disconnection does not remove membership.
+21. Host transfer works.
+22. A player can intentionally leave.
+23. Server restart does not permanently destroy an active match.
+24. Duplicate socket events do not cause duplicate scoring.
+
+Add automated unit tests for the scoring engine and role distribution.
+
+Add integration tests for room creation, joining, round progression, and reconnection.
+
+Use real authenticated users and separate browser sessions when testing multiplayer.
+
+Do not declare multiplayer working after testing only one browser.
+
+---
+
+28. DEVELOPMENT RULES
+
+Follow these rules strictly:
+
+1. First inspect the existing project structure before making changes.
+2. If this is a new project, establish a clean and maintainable structure.
+3. Build the application in logical phases.
+4. Implement the actual game engine, not just visual interactions.
+5. Do not use fake users or fake match results.
+6. Do not leave nonfunctional buttons.
+7. Do not hardcode credentials.
+8. Do not expose hidden roles.
+9. Do not trust frontend score calculations.
+10. Do not reset or delete an existing database.
+11. Create migration files and explain them before applying migrations to an existing database.
+12. Do not deploy, commit, or push code without explicit permission.
+13. Do not redesign existing working screens unnecessarily.
+14. Keep the code readable and properly organized.
+15. Report any incomplete integration honestly.
+
+Build in this order:
+
+Phase 1: Project setup, database, authentication.
+
+Phase 2: Dashboard, room creation, invitation links, waiting lobby.
+
+Phase 3: Socket.IO infrastructure and game state engine.
+
+Phase 4: Card distribution, selection timer, role privacy, reveal phases.
+
+Phase 5: Police guessing, scoring, and scoreboard.
+
+Phase 6: Automatic round progression and final results.
+
+Phase 7: Reconnection, host transfer, and security.
+
+Phase 8: Sound effects, animations, responsive design.
+
+Phase 9: Full multiplayer testing and bug fixing.
+
+Do not skip backend functionality to finish the UI faster.
+
+---
+
+29. FINAL EXPECTED RESULT
+
+Deliver a complete working Raja Rani Chor Police multiplayer website.
+
+A real user should be able to:
+
+1. Register or sign in.
+2. Create a private game room.
+3. Select 4, 5, or 6 players.
+4. Select the number of rounds.
+5. Invite friends through a shareable link.
+6. Wait for everyone in the lobby.
+7. Start the game.
+8. Select hidden cards within 15 seconds.
+9. Reveal Raja and Police.
+10. Let Police identify the Chor.
+11. Watch the animated result.
+12. See points added to everyone's scoreboard.
+13. Automatically proceed to the next round.
+14. Complete all configured rounds.
+15. See the final winner, rankings, and match history.
+
+The experience must be synchronized across all connected players.
+
+The game must survive browser refreshes and temporary disconnections.
+
+The server must remain the authority for all game operations.
+
+Most important: Build the actual playable multiplayer game. Do not stop after creating the landing page, dashboard, or visual prototype.
+
+At the end, provide:
+
+- Project structure.
+- Database schema.
+- Environment variable list.
+- Local setup instructions.
+- Backend setup instructions.
+- Testing instructions.
+- Hosting requirements.
+- List of completed features.
+- List of anything that still needs configuration.
+
+Start by inspecting the environment and creating the application architecture. Then implement the project phase by phase.
