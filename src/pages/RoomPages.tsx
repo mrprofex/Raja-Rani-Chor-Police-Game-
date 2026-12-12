@@ -79,7 +79,7 @@ export function CreateRoomPage({
         Back to Dashboard
       </button>
 
-      <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-7 sm:p-8">
+      <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-5 sm:p-8">
         <h1 className="font-royal text-2xl font-bold text-[#f5c84c]">Create Private Room</h1>
         <p className="mt-1.5 text-sm text-[#cbb98a]">
           Only invited friends with your shareable link or Room ID can join.
@@ -237,7 +237,7 @@ export function JoinRoomPage({
         Back to Dashboard
       </button>
 
-      <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-7 sm:p-8">
+      <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-5 sm:p-8">
         <h1 className="font-royal text-2xl font-bold text-[#f5c84c]">Join Private Room</h1>
         <p className="mt-1.5 text-sm text-[#cbb98a]">
           Paste your invitation link or enter the 6-character Room ID.
@@ -424,7 +424,7 @@ export function WaitingLobbyPage({
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       {/* Room Header */}
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-6">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-4 sm:p-6">
         <div>
           <p className="text-xs font-medium text-[#f5c84c]">Private Waiting Lobby</p>
           <h1 className="font-royal mt-1 text-3xl font-bold text-[#fff6dc] tracking-wide">

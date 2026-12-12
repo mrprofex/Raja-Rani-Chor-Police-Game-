@@ -184,7 +184,7 @@ export function SoundController({ compact = false }: { compact?: boolean }) {
         type="button"
         onClick={toggleMute}
         aria-label={soundEnabled ? 'Mute game audio' : 'Enable game audio'}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af37]/30 bg-[#0d1629] text-[#f5c84c] transition-colors hover:border-[#f5c84c] cursor-pointer"
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/30 bg-[#0d1629] text-[#f5c84c] transition-colors hover:border-[#f5c84c] sm:h-10 sm:w-10 cursor-pointer"
       >
         {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 text-[#f87171]" />}
       </button>
@@ -229,7 +229,7 @@ export function ReconnectionBanner({ status }: { status: string }) {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-[4.5rem] z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-lg border border-[#f5c84c]/50 bg-[#1a1305]/95 px-4 py-2 text-xs font-medium text-[#fde68a] shadow-2xl"
+      className="fixed left-1/2 top-[calc(4.5rem+env(safe-area-inset-top,0px))] z-40 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-[#f5c84c]/50 bg-[#1a1305]/95 px-3.5 py-2 text-xs font-medium text-[#fde68a] shadow-2xl"
     >
       <WifiOff className="h-4 w-4 text-[#f5c84c]" />
       <span>{status === 'connecting' ? 'Connecting to royal table…' : 'Reconnecting… your seat and score are preserved.'}</span>
@@ -250,8 +250,8 @@ export function LeaveGameDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/40 bg-[#0b1324] p-6 shadow-2xl">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#d4af37]/40 bg-[#0b1324] p-5 sm:p-6 shadow-2xl">
         <div className="mb-3 flex items-center gap-3 text-[#f87171]">
           <AlertTriangle className="h-5 w-5 shrink-0" />
           <h3 className="font-royal text-lg font-bold text-[#fff6dc]">Leave Match?</h3>

@@ -12,7 +12,7 @@
     color: #f5ecd6;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 4rem;
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
     overflow-x: clip;
   }
 

@@ -14,8 +14,8 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#060b16] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/30 bg-[#0b1324] p-7 sm:p-8 shadow-2xl">
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#060b16] px-3 py-8 sm:px-4 sm:py-12">
+      <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/30 bg-[#0b1324] p-5 sm:p-8 shadow-2xl">
         <div className="mb-6 text-center">
           <BrandCrownIcon className="mx-auto mb-3 h-9 w-9" />
           <h1 className="font-royal text-2xl font-bold text-[#f5c84c]">{title}</h1>

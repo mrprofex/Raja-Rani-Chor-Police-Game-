@@ -310,7 +310,7 @@ function RoyalAppInner() {
       {user && <ReconnectionBanner status={connectionStatus} />}
 
       {toast && (
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-[#f5c84c]/45 bg-[#0d1629]/95 px-4 py-2.5 text-xs font-medium text-[#fde68a] shadow-2xl">
+        <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] left-1/2 z-[70] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[#f5c84c]/45 bg-[#0d1629]/95 px-4 py-2.5 text-center text-xs font-medium text-[#fde68a] shadow-2xl">
           {toast}
         </div>
       )}

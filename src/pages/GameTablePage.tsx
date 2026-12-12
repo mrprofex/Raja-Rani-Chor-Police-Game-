@@ -308,16 +308,16 @@ export function GameTablePage({
       )}
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#060b16]/85 via-[#060b16]/55 to-[#060b16]/90" />
 
-      {/* Compact Top Game HUD */}
-      <header className="sticky top-0 z-40 w-full border-b border-[#d4af37]/20 bg-[#060b16]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#f5c84c] tabular-nums whitespace-nowrap">
-              <span>ROUND {game.currentRound} / {game.totalRounds}</span>
-              <span aria-hidden="true" className="text-[#8a7c5a]">·</span>
-              <span className="text-[#cbb98a]">ROOM {game.roomCode}</span>
+      {/* Compact Sticky Top Game HUD */}
+      <header className="sticky top-0 z-50 w-full border-b border-[#d4af37]/25 bg-[#060b16] pt-[env(safe-area-inset-top,0px)] shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] sm:gap-4 sm:px-6">
+          <div className="min-w-0 flex-1 sm:flex-initial">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-[#f5c84c] tabular-nums sm:gap-2 sm:text-xs">
+              <span className="whitespace-nowrap">R{game.currentRound}/{game.totalRounds}</span>
+              <span aria-hidden="true" className="hidden text-[#8a7c5a] min-[380px]:inline">·</span>
+              <span className="hidden truncate text-[#cbb98a] min-[380px]:inline">ROOM {game.roomCode}</span>
             </div>
-            <div className="mt-1 h-1 w-36 sm:w-48 overflow-hidden rounded-full bg-[#1a243d]">
+            <div className="mt-1 h-1 w-24 overflow-hidden rounded-full bg-[#1a243d] min-[400px]:w-32 sm:w-48">
               <div
                 className="h-full bg-[#f5c84c] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
@@ -325,7 +325,7 @@ export function GameTablePage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {game.myRole && (
               <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-[#d4af37]/30 bg-[#0d1629] px-3 py-1.5 text-xs">
                 <span className="text-[#a8966b]">Your Role:</span>
@@ -335,8 +335,13 @@ export function GameTablePage({
               </div>
             )}
             <SoundController compact />
-            <RoyalButton variant="crimson" size="sm" onClick={() => setLeaveOpen(true)}>
-              Leave Game
+            <RoyalButton
+              variant="crimson"
+              size="sm"
+              className="!min-h-[36px] !px-2.5 text-xs sm:!px-3.5"
+              onClick={() => setLeaveOpen(true)}
+            >
+              Leave
             </RoyalButton>
           </div>
         </div>
@@ -352,7 +357,7 @@ export function GameTablePage({
 
         {/* Phase Player Status Ribbon */}
         {game.phase !== 'COMPLETED' && (
-          <div className="mb-6 flex w-full max-w-4xl flex-wrap items-center justify-center gap-3 text-xs">
+          <div className="mb-5 flex w-full max-w-4xl flex-wrap items-center justify-center gap-2 text-xs sm:mb-6 sm:gap-3">
             {game.players.map((p) => (
               <div
                 key={p.userId}
@@ -551,7 +556,7 @@ export function GameTablePage({
         {game.phase === 'RESULT_REVEAL' && game.roundResult && (
           <div className="animate-phase-enter flex w-full flex-col items-center text-center">
             <h2
-              className={`font-royal text-4xl sm:text-5xl font-bold tracking-wide ${
+              className={`font-royal text-3xl sm:text-5xl font-bold tracking-wide ${
                 game.roundResult.guessCorrect
                   ? 'animate-correct-pop text-[#34d399]'
                   : 'animate-wrong-shake text-[#f87171]'
@@ -629,8 +634,8 @@ export function GameTablePage({
 
       {/* Police Guess Confirmation Modal */}
       {pendingTargetPlayer && game.phase === 'POLICE_GUESS' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#f5c84c]/50 bg-[#0b1324] p-6 text-center shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#f5c84c]/50 bg-[#0b1324] p-5 text-center shadow-2xl sm:p-6">
             <ShieldAlert className="mx-auto mb-3 h-9 w-9 text-[#f5c84c]" />
             <h3 className="font-royal text-xl font-bold text-[#fff6dc]">Confirm Accusation</h3>
             <p className="mt-2 text-sm text-[#cbb98a]">

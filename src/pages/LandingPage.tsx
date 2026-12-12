@@ -20,7 +20,7 @@ export function LandingPage({
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#060b16]">
       {/* Hero Section with full royal table backdrop */}
-      <section className="relative overflow-hidden border-b border-[#d4af37]/20">
+      <section className="relative isolate z-0 overflow-hidden border-b border-[#d4af37]/20">
         {!backdropError && (
           <img
             src={ROYAL_ASSETS.tableBackdrop}
@@ -32,7 +32,7 @@ export function LandingPage({
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060b16]/80 via-[#060b16]/55 to-[#060b16]" />
 
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:py-24">
           {/* Left copy column */}
           <div className="lg:col-span-6">
             <p className="mb-3 text-xs font-medium tracking-[0.2em] text-[#f5c84c] uppercase">
@@ -72,32 +72,29 @@ export function LandingPage({
             </div>
           </div>
 
-          {/* Right fanned card showcase */}
+          {/* Right fanned card showcase (isolated inside hero, scales cleanly down to 320px without clipping) */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto flex h-[340px] max-w-[460px] items-center justify-center sm:h-[380px]">
+            <div className="relative mx-auto flex h-[240px] w-full max-w-[300px] items-center justify-center sm:h-[340px] sm:max-w-[440px] lg:h-[380px] lg:max-w-[460px]">
               {(['CHOR', 'POLICE', 'RANI', 'RAJA'] as RoleKey[]).map((role, idx) => {
-                const offsets = [
-                  { rot: '-16deg', tx: '-96px', ty: '18px', z: 10 },
-                  { rot: '-5deg', tx: '-34px', ty: '4px', z: 20 },
-                  { rot: '6deg', tx: '30px', ty: '4px', z: 30 },
-                  { rot: '16deg', tx: '92px', ty: '16px', z: 40 },
+                const layoutClasses = [
+                  '-translate-x-[76px] translate-y-[14px] -rotate-[14deg] sm:-translate-x-[96px] sm:translate-y-[18px] sm:-rotate-[16deg]',
+                  '-translate-x-[26px] translate-y-[3px] -rotate-[5deg] sm:-translate-x-[34px] sm:translate-y-[4px]',
+                  'translate-x-[24px] translate-y-[3px] rotate-[5deg] sm:translate-x-[30px] sm:translate-y-[4px] sm:rotate-[6deg]',
+                  'translate-x-[72px] translate-y-[14px] rotate-[14deg] sm:translate-x-[92px] sm:translate-y-[16px] sm:rotate-[16deg]',
                 ][idx];
                 const accent = ROLE_ACCENTS[role];
                 return (
                   <div
                     key={role}
-                    style={{
-                      transform: `translateX(${offsets.tx}) translateY(${offsets.ty}) rotate(${offsets.rot})`,
-                      zIndex: offsets.z,
-                    }}
-                    className={`absolute aspect-[3/4] w-36 overflow-hidden rounded-xl border-2 ${accent.border} bg-[#0b1324] shadow-[0_18px_40px_rgba(0,0,0,0.65)] transition-transform duration-300 hover:-translate-y-4 sm:w-44`}
+                    style={{ zIndex: idx + 1 }}
+                    className={`absolute aspect-[3/4] w-[108px] overflow-hidden rounded-xl border-2 ${accent.border} bg-[#0b1324] shadow-[0_14px_30px_rgba(0,0,0,0.65)] transition-transform duration-300 ${layoutClasses} min-[375px]:w-[122px] sm:w-40 lg:w-44 lg:hover:z-10`}
                   >
                     <RoleArtwork role={role} alt={ROLE_LABELS[role]} />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#060b16] via-[#060b16]/85 to-transparent p-2.5 text-center">
-                      <div className={`font-royal text-sm font-bold ${accent.text}`}>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#060b16] via-[#060b16]/85 to-transparent p-1.5 text-center sm:p-2.5">
+                      <div className={`font-royal text-[11px] font-bold sm:text-sm ${accent.text}`}>
                         {ROLE_LABELS[role]}
                       </div>
-                      <div className="font-mono text-[11px] font-semibold text-[#f5c84c] tabular-nums">
+                      <div className="font-mono text-[10px] font-semibold text-[#f5c84c] tabular-nums sm:text-[11px]">
                         {ROLE_POINTS[role]} pts
                       </div>
                     </div>
@@ -110,7 +107,7 @@ export function LandingPage({
       </section>
 
       {/* How to Play */}
-      <section id="rules" className="scroll-mt-16 mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section id="rules" className="relative z-0 scroll-mt-16 mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-10 max-w-xl">
           <h2 className="font-royal text-2xl font-bold text-[#f5c84c] sm:text-3xl">
             How a Round Unfolds
@@ -156,8 +153,8 @@ export function LandingPage({
       </section>
 
       {/* Role Points Reference */}
-      <section id="roles" className="scroll-mt-16 border-t border-[#d4af37]/15 bg-[#09101f]/70">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section id="roles" className="relative z-0 scroll-mt-16 border-t border-[#d4af37]/15 bg-[#09101f]/70">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-royal text-2xl font-bold text-[#f5c84c] sm:text-3xl">

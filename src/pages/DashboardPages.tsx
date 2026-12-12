@@ -91,7 +91,7 @@ export function DashboardPage({
       )}
 
       {/* Database-backed Stats Strip */}
-      <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           { label: 'Total Games Played', value: stats.totalGamesPlayed.toLocaleString() },
           { label: 'Total Wins', value: stats.totalWins.toLocaleString() },
@@ -100,10 +100,10 @@ export function DashboardPage({
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-xl border border-[#d4af37]/20 bg-[#0c1425] p-5"
+            className="min-w-0 rounded-xl border border-[#d4af37]/20 bg-[#0c1425] p-4 sm:p-5"
           >
-            <div className="text-xs font-medium text-[#a8966b]">{item.label}</div>
-            <div className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-[#f5c84c] tabular-nums">
+            <div className="text-[11px] font-medium text-[#a8966b] sm:text-xs">{item.label}</div>
+            <div className="mt-2 font-mono text-xl font-bold text-[#f5c84c] tabular-nums sm:text-3xl">
               {loading ? '—' : item.value}
             </div>
           </div>
@@ -452,7 +452,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
 
       <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0c1425] p-7">
         <h1 className="font-royal mb-1 text-2xl font-bold text-[#f5c84c]">Player Profile</h1>
-        <p className="mb-6 text-xs text-[#a8966b] font-mono">
+        <p className="mb-6 break-all font-mono text-xs text-[#a8966b]">
           ID: {user?.id} · Provider: {user?.provider === 'google' ? 'Google' : 'Email & Password'}
         </p>
 

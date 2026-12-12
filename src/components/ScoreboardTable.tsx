@@ -52,7 +52,7 @@ export function ScoreboardTable({
   autoAdvanceSeconds?: number;
 }) {
   return (
-    <div className="animate-phase-enter w-full max-w-3xl rounded-2xl border border-[#d4af37]/45 bg-[#0b1324]/95 p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+    <div className="animate-phase-enter w-full max-w-3xl rounded-2xl border border-[#d4af37]/45 bg-[#0b1324]/95 p-4 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#d4af37]/20 pb-3">
         <div>
           <h3 className="font-royal text-xl sm:text-2xl font-bold text-[#f5c84c]">
@@ -71,8 +71,8 @@ export function ScoreboardTable({
         )}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[440px] border-collapse text-left text-sm">
+      <div className="-mx-1 overflow-x-auto px-1">
+        <table className="w-full min-w-[320px] border-collapse text-left text-xs sm:text-sm">
           <thead>
             <tr className="border-b border-[#d4af37]/20 text-xs font-semibold text-[#cbb98a]">
               <th className="py-2.5 pr-3">Player</th>
@@ -104,7 +104,7 @@ export function ScoreboardTable({
                       {entry.isHighestScorer && (
                         <Crown className="h-4 w-4 text-[#f5c84c] shrink-0" />
                       )}
-                      <span className="truncate max-w-[150px]">{entry.displayName}</span>
+                      <span className="max-w-[120px] break-words sm:max-w-[180px]">{entry.displayName}</span>
                     </span>
                   </td>
                   <td className={`py-3 px-3 font-semibold ${accent.text}`}>
@@ -178,7 +178,7 @@ export function WinnerPodium({
   const voted = playAgainVotes.includes(myUserId);
 
   return (
-    <div className="animate-phase-enter w-full max-w-4xl rounded-2xl border border-[#f5c84c]/55 bg-[#0b1324]/95 p-6 sm:p-10 shadow-[0_24px_64px_rgba(0,0,0,0.68)]">
+    <div className="animate-phase-enter w-full max-w-4xl rounded-2xl border border-[#f5c84c]/55 bg-[#0b1324]/95 p-4 sm:p-10 shadow-[0_24px_64px_rgba(0,0,0,0.68)]">
       <div className="mb-8 text-center">
         <Crown className="animate-crown-float mx-auto mb-3 h-14 w-14 text-[#f5c84c] drop-shadow-[0_0_16px_rgba(245,200,76,0.5)]" />
         <p className="text-xs font-medium tracking-wider text-[#f5c84c]">Final Royal Standings</p>
@@ -233,8 +233,8 @@ export function WinnerPodium({
       </div>
 
       {/* Full Leaderboard Table */}
-      <div className="mb-8 overflow-x-auto border-t border-[#d4af37]/20 pt-5">
-        <table className="w-full min-w-[360px] text-left text-sm">
+      <div className="-mx-1 mb-8 overflow-x-auto border-t border-[#d4af37]/20 px-1 pt-5">
+        <table className="w-full min-w-[280px] text-left text-xs sm:text-sm">
           <thead>
             <tr className="border-b border-[#d4af37]/20 text-xs font-semibold text-[#cbb98a]">
               <th className="py-2 pr-3">Rank</th>
