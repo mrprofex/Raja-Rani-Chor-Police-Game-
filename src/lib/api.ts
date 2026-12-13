@@ -48,7 +48,7 @@ export async function apiRequest<T>(
       !API_BASE_URL &&
       (response.status === 405 || contentType.includes('text/html'));
     const message = misconfigured
-      ? 'Backend API is not connected. Set VITE_API_URL to your deployed Node.js backend URL and redeploy.'
+      ? 'API endpoint is not responding with JSON. Confirm Vercel Functions routing for /api/* is deployed and DATABASE_URL is configured.'
       : (data && typeof data.error === 'string' && data.error) ||
         `Request failed (${response.status})`;
     throw new Error(message);

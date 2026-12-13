@@ -1,7 +1,7 @@
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle, type NeonDatabase } from 'drizzle-orm/neon-serverless';
 import ws from 'ws';
-import { schema } from './schema.ts';
+import { schema } from './schema.js';
 
 // Configure WebSocket constructor for Neon serverless pooling in Node.js / Vercel Functions.
 // Supports full interactive transactions (`db.transaction`, `SELECT ... FOR UPDATE`).

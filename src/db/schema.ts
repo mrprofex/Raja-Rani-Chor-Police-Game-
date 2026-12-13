@@ -19,7 +19,7 @@ import type {
   MembershipStatus,
   RoleKey,
   RoomStatus,
-} from '../../shared/gameTypes.ts';
+} from '../../shared/gameTypes.js';
 
 /**
  * Raja Rani Chor Police — Neon PostgreSQL Schema (Drizzle ORM)
