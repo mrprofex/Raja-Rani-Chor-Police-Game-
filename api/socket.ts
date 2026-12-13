@@ -107,7 +107,7 @@ async function ensureRedis() {
 
 const server = http.createServer();
 const io = new SocketIOServer(server, {
-  path: '/socket.io',
+  path: '/api/socket',
   transports: ['websocket'],
   cors: {
     origin: (origin, callback) => {

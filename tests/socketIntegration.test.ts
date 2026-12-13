@@ -38,8 +38,8 @@ describe('Socket.IO Server Integration', () => {
   it('rejects unauthenticated Socket.IO connections', async () => {
     await new Promise<void>((resolve, reject) => {
       ioClient = createIOClient(`http://localhost:${port}`, {
-        path: '/socket.io',
-        transports: ['websocket'],
+        path: '/api/socket',
+        transports: ['polling', 'websocket'],
         reconnection: false,
         auth: {},
         timeout: 5000,
@@ -59,8 +59,8 @@ describe('Socket.IO Server Integration', () => {
   it('rejects Socket.IO connections with invalid auth token', async () => {
     await new Promise<void>((resolve, reject) => {
       ioClient = createIOClient(`http://localhost:${port}`, {
-        path: '/socket.io',
-        transports: ['websocket'],
+        path: '/api/socket',
+        transports: ['polling', 'websocket'],
         reconnection: false,
         auth: { token: 'invalid-token', authType: 'session' },
         timeout: 5000,
