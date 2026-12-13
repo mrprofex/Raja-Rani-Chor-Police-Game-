@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/socket(.*)",
-      "destination": "/api/socket$1"
+      "destination": "/api/socket"
     },
     {
       "source": "/api/(.*)",
