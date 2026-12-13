@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getDatabase, isDatabaseConfigured } from '../src/db/index.js';
 import { users, type DbUser } from '../src/db/schema.js';
 import { verifySessionToken } from './crypto.js';
@@ -35,17 +34,92 @@ function resolveFirebaseProjectId(): string | null {
   return null;
 }
 
-function ensureFirebaseAdmin() {
-  const projectId = resolveFirebaseProjectId();
-  if (!projectId) return null;
-  const app = getApps().length ? getApp() : initializeApp({ projectId });
-  return getAdminAuth(app);
+const CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+const CERTS_TTL_MS = 60 * 60 * 1000;
+
+interface CertsCache {
+  certs: Record<string, string>;
+  fetchedAt: number;
 }
 
-/**
- * Verifies a custom HMAC Bearer token or Firebase Google ID token directly against
- * Neon PostgreSQL. Never reads or writes data/store.json.
- */
+let certsCache: CertsCache | null = null;
+
+async function fetchGoogleCerts(): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (certsCache && now - certsCache.fetchedAt < CERTS_TTL_MS) {
+    return certsCache.certs;
+  }
+
+  const response = await fetch(CERTS_URL);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch Google public certs: ${response.status}`);
+  }
+  const certs: Record<string, string> = await response.json();
+  certsCache = { certs, fetchedAt: now };
+  return certs;
+}
+
+async function verifyFirebaseIdToken(token: string, projectId: string): Promise<{
+  uid: string;
+  email: string;
+  name?: string;
+  picture?: string;
+} | null> {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  let header: { alg?: string; kid?: string; typ?: string };
+  try {
+    header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+  if (header.alg !== 'RS256' || !header.kid) return null;
+
+  let payload: {
+    iss?: string;
+    aud?: string;
+    exp?: number;
+    sub?: string;
+    email?: string;
+    name?: string;
+    picture?: string;
+  };
+  try {
+    payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+  if (payload.iss !== expectedIssuer) return null;
+  if (payload.aud !== projectId) return null;
+  if (!payload.exp || payload.exp * 1000 <= Date.now()) return null;
+  if (!payload.sub) return null;
+
+  const certs = await fetchGoogleCerts();
+  const certPem = certs[header.kid];
+  if (!certPem) return null;
+
+  const publicKey = crypto.createPublicKey(certPem);
+  const signingInput = `${parts[0]}.${parts[1]}`;
+  const signature = Buffer.from(parts[2], 'base64url');
+
+  try {
+    const valid = crypto.verify('sha256', Buffer.from(signingInput, 'utf8'), publicKey, signature);
+    if (!valid) return null;
+  } catch {
+    return null;
+  }
+
+  return {
+    uid: payload.sub,
+    email: payload.email || `${payload.sub}@google.local`,
+    name: payload.name,
+    picture: payload.picture,
+  };
+}
+
 export async function authenticateNeonToken(
   token: string | undefined | null,
   authType?: 'firebase' | 'session'
@@ -57,7 +131,6 @@ export async function authenticateNeonToken(
 
   const db = getDatabase();
 
-  // 1. Custom email/password HMAC session token
   if (authType !== 'firebase') {
     const verified = verifySessionToken(token);
     if (verified) {
@@ -71,17 +144,16 @@ export async function authenticateNeonToken(
     if (authType === 'session') return null;
   }
 
-  // 2. Cryptographically verify Firebase ID token (zero IAM service account required)
-  const adminAuth = ensureFirebaseAdmin();
-  if (!adminAuth) return null;
+  const projectId = resolveFirebaseProjectId();
+  if (!projectId) return null;
 
   let decoded;
   try {
-    decoded = await adminAuth.verifyIdToken(token);
+    decoded = await verifyFirebaseIdToken(token, projectId);
   } catch {
     return null;
   }
-  if (!decoded.uid) return null;
+  if (!decoded || !decoded.uid) return null;
 
   const [existing] = await db
     .select()
@@ -109,7 +181,6 @@ export async function authenticateNeonToken(
     return existing;
   }
 
-  // Race-safe insert across concurrent serverless invocations
   const [inserted] = await db
     .insert(users)
     .values({
@@ -130,7 +201,6 @@ export async function authenticateNeonToken(
 
   if (inserted) return inserted;
 
-  // Concurrent request may have created the account or matched an existing email
   const [byId] = await db
     .select()
     .from(users)

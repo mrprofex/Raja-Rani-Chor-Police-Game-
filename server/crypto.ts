@@ -9,21 +9,26 @@ import type { DbUser } from '../src/db/schema.js';
  */
 
 const configuredSecret = process.env.SESSION_SECRET?.trim() || '';
+const fallbackSecret = process.env.AUTH_SECRET?.trim() || '';
 let warnedMissingSecret = false;
 
-export function hasPersistentSessionSecret(): boolean {
-  return configuredSecret.length >= 16;
+function resolveSessionSecret(): string {
+  if (configuredSecret.length >= 16) return configuredSecret;
+  if (fallbackSecret.length >= 16) return fallbackSecret;
+  return crypto.randomBytes(32).toString('hex');
 }
 
-const SESSION_SECRET = hasPersistentSessionSecret()
-  ? configuredSecret
-  : crypto.randomBytes(32).toString('hex');
+export function hasPersistentSessionSecret(): boolean {
+  return configuredSecret.length >= 16 || fallbackSecret.length >= 16;
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 
 if (!hasPersistentSessionSecret() && (process.env.VERCEL || process.env.NODE_ENV === 'production')) {
   if (!warnedMissingSecret) {
     warnedMissingSecret = true;
     console.warn(
-      '[Auth] SESSION_SECRET is missing or shorter than 16 chars; ephemeral signing key active. Set SESSION_SECRET in Vercel Environment Variables.'
+      '[Auth] SESSION_SECRET (or AUTH_SECRET) is missing or shorter than 16 chars; ephemeral signing key active. Sessions will not survive serverless cold starts. Set SESSION_SECRET in Vercel Environment Variables.'
     );
   }
 }

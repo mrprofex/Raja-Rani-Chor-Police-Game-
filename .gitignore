@@ -8,3 +8,4 @@ bun.lock
 *.log
 .env*
 !.env.example
+.vercel
